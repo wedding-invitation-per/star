@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Màn hình nền cưới – Ngọc Ánh &amp; Vũ Mạnh</title>
+<meta name="claude:search" content="Màn hình nền cưới Full HD 16:9, nền đen xanh thẫm với bụi sao li ti dồn thành hai dải ngang, quầng sáng mờ, vệt sáng dọc và tia nhỏ rơi chậm. Tên cô dâu chú rể bằng chữ thư pháp, ngày cưới và lời chúc hiện dần ở giữa. Có nút tạm dừng và toàn màn hình để chiếu tại tiệc cưới.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Playfair+Display:wght@400;500&family=Lora:ital,wght@0,500;1,400&display=swap">
+<style>
+:root{box-sizing:border-box;color-scheme:dark}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0;background:#000;overflow:hidden}
+#frame{position:fixed;left:0;top:0;width:1920px;height:1080px;transform:scale(var(--s,1));transform-origin:0 0;background:#03040c;overflow:hidden}
+#sky{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+.beams{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0,rgba(140,150,215,.075) 28px,transparent 58px,transparent 124px);
+  -webkit-mask-image:linear-gradient(transparent 20%,#000 40%,#000 62%,transparent 80%);
+  mask-image:linear-gradient(transparent 20%,#000 40%,#000 62%,transparent 80%);
+  animation:pulse 9s ease-in-out infinite alternate}
+.paused .beams{animation-play-state:paused}
+@keyframes pulse{from{opacity:.4}to{opacity:1}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bar{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:8px;z-index:2;transition:opacity .6s}
+.idle .bar{opacity:0}
+.bar button{font:600 13px system-ui,sans-serif;color:#e9eaff;background:rgba(60,62,82,.55);border:1px solid rgba(255,255,255,.22);padding:9px 16px;border-radius:999px;cursor:pointer;backdrop-filter:blur(8px)}
+.bar button:hover{background:rgba(90,93,120,.7)}
+</style>
+</head>
+<body>
+<div id="frame">
+  <canvas id="sky"></canvas>
+  <div class="beams"></div>
+  <h1 class="sr">Lễ thành hôn – Ngọc Ánh &amp; Vũ Mạnh – 13.12.2026</h1>
+</div>
+<div class="bar"><button id="full">Toàn màn hình</button></div>
+<script>
+(function(){
+var cv=document.getElementById('sky'),x=cv.getContext('2d'),fr=document.getElementById('frame');
+var W=1920,H=1080,K=0,paused=false,last=0,P=[],D=[],bgL=null,TL=[],rnd=Math.random;
+var SERIF='"Playfair Display",Georgia,serif',SCRIPT='"Pinyon Script","Great Vibes","Brush Script MT",cursive';
+function gs(){return(rnd()+rnd()+rnd()+rnd()-2)*1.73}
+function drop(init){return{x:rnd()*W,y:init?rnd()*H:-50,v:.05+rnd()*.09,l:18+rnd()*18,a:.18+rnd()*.3}}
+function mk(){
+  P=[];var A=W*H/(1920*1080);
+  function add(n,cy,sg,br){for(var i=0;i<n;i++){var y=cy+gs()*sg;y=((y%H)+H)%H;
+    P.push({x:rnd()*W,y:y,r:rnd()<.06?2.4:1.4,b:br*(.3+rnd()*.7),p:rnd()*6.28,s:.4+rnd()*1.6,v:(rnd()-.5)*.012})}}
+  add(3600*A,H*.22,H*.12,.85);add(4600*A,H*.82,H*.11,1);
+  for(var i=0;i<2800*A;i++)P.push({x:rnd()*W,y:rnd()*H,r:rnd()<.08?2.4:1.4,b:.2+rnd()*.6,p:rnd()*6.28,s:.4+rnd()*1.4,v:(rnd()-.5)*.008});
+  D=[];for(i=0;i<Math.round(16*A);i++)D.push(drop(true));
+}
+function renderBG(){
+  bgL=document.createElement('canvas');bgL.width=W*K;bgL.height=H*K;
+  var c=bgL.getContext('2d');c.scale(K,K);
+  var g=c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#03040c');g.addColorStop(.55,'#04050f');g.addColorStop(1,'#080a18');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  function hz(cx,cy,rx,ry,a,col){c.save();c.translate(cx,cy);c.scale(1,ry/rx);
+    var r=c.createRadialGradient(0,0,0,0,0,rx);
+    r.addColorStop(0,'rgba('+col+','+a+')');r.addColorStop(1,'rgba('+col+',0)');
+    c.fillStyle=r;c.beginPath();c.arc(0,0,rx,0,6.283);c.fill();c.restore()}
+  hz(W/2,H*.25,W*.58,H*.14,.08,'130,135,175');
+  hz(W/2,H*.83,W*.55,H*.13,.17,'140,145,185');
+  hz(W/2,H*.8,W*.28,H*.06,.12,'170,170,210');
+}
+function layer(cx,cy,w,h,fn){
+  var c=document.createElement('canvas');c.width=w*K;c.height=h*K;
+  var q=c.getContext('2d');q.scale(K,K);fn(q,w/2,h/2);
+  TL.push({c:c,x:cx-w/2,y:cy-h/2,w:w,h:h});
+}
+function ink(q,t,cx,cy){var m=q.measureText(t);
+  return{x:cx-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,y:cy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight}}
+function spaced(q,t,cx,cy,total){
+  var ch=Array.from(t),ws=ch.map(function(a){return q.measureText(a).width}),
+  s=ws.reduce(function(a,b){return a+b},0),sp=(total-s)/(ch.length-1),px=cx-total/2,b=ink(q,t,cx,cy).y;
+  q.textAlign='left';for(var i=0;i<ch.length;i++){q.fillText(ch[i],px,b);px+=ws[i]+sp}
+}
+function renderText(){
+  TL=[];if(!K)return;
+  var N1='Ngọc Ánh'.normalize('NFC'),N2='Vũ Mạnh'.normalize('NFC'),cx=W/2,cy=H/2;
+  var t=document.createElement('canvas').getContext('2d');
+  t.font='400 100px '+SCRIPT;var f=100*720/ink(t,N1,0,0).w;
+  function name(txt,y){layer(cx,y,1000,460,function(q,lx,ly){
+    q.font='400 '+f+'px '+SCRIPT;q.textAlign='left';q.textBaseline='alphabetic';
+    var p=ink(q,txt,lx,ly);q.fillStyle='#eef0ff';
+    q.shadowColor='rgba(185,195,255,.75)';q.shadowBlur=30*K;q.fillText(txt,p.x,p.y);
+    q.shadowColor='rgba(255,255,255,.45)';q.shadowBlur=8*K;q.fillText(txt,p.x,p.y)})}
+  layer(cx,cy-369,1000,90,function(q,lx,ly){
+    q.font='500 31px '+SERIF;q.fillStyle='#d8dbf5';spaced(q,'LỄ THÀNH HÔN'.normalize('NFC'),lx,ly,437);
+    var a=q.createLinearGradient(lx-328,0,lx-237,0);a.addColorStop(0,'rgba(200,205,255,0)');a.addColorStop(1,'rgba(200,205,255,.5)');
+    q.fillStyle=a;q.fillRect(lx-328,ly,91,1);
+    var b=q.createLinearGradient(lx+237,0,lx+328,0);b.addColorStop(0,'rgba(200,205,255,.5)');b.addColorStop(1,'rgba(200,205,255,0)');
+    q.fillStyle=b;q.fillRect(lx+237,ly,91,1)});
+  name(N1,cy-179);
+  layer(cx,cy-27,160,160,function(q,lx,ly){
+    q.font='400 60px '+SERIF;q.fillStyle='#9fa1ba';q.textAlign='left';var p=ink(q,'&',lx,ly);q.fillText('&',p.x,p.y)});
+  name(N2,cy+118);
+  layer(cx,cy+317,760,100,function(q,lx,ly){
+    q.font='500 35px Lora,"Times New Roman",serif';q.fillStyle='#dfe1f5';spaced(q,'13 . 12 . 2026',lx,ly,390)});
+  layer(cx,cy+396,860,90,function(q,lx,ly){
+    var s='Từ khoảnh khắc này, mình có nhau.'.normalize('NFC');
+    q.font='italic 400 34px Lora,Georgia,serif';var w=ink(q,s,0,0).w;
+    q.font='italic 400 '+(34*562/w)+'px Lora,Georgia,serif';q.fillStyle='#8e90ab';q.textAlign='left';
+    var p=ink(q,s,lx,ly);q.fillText(s,p.x,p.y)});
+}
+function fit(){
+  var ar=innerWidth/innerHeight,w,h;
+  if(ar>=16/9){h=1080;w=Math.round(1080*ar)}else{w=1920;h=Math.round(1920/ar)}
+  var s=innerWidth/w;
+  fr.style.width=w+'px';fr.style.height=h+'px';fr.style.setProperty('--s',s);
+  var k=Math.round(Math.min(2,Math.max(.75,s*(devicePixelRatio||1)))*4)/4;
+  if(w!==W||h!==H||k!==K||!bgL){W=w;H=h;K=k;cv.style.width=W+'px';cv.style.height=H+'px';
+    cv.width=W*K;cv.height=H*K;x.setTransform(K,0,0,K,0,0);mk();renderBG();renderText()}
+}
+function frame(t){
+  requestAnimationFrame(frame);
+  var dt=Math.min(t-last,50);last=t;if(paused||!K)return;
+  x.globalAlpha=1;x.drawImage(bgL,0,0,W,H);
+  x.fillStyle='#fff';
+  for(var i=0;i<P.length;i++){var s=P[i];s.p+=dt*.001*s.s;s.x+=s.v*dt;
+    if(s.x<0)s.x+=W;else if(s.x>W)s.x-=W;
+    x.globalAlpha=s.b*(.35+.65*Math.abs(Math.sin(s.p)));x.fillRect(s.x,s.y,s.r,s.r)}
+  x.lineWidth=1.4;
+  for(var j=0;j<D.length;j++){var d=D[j];d.y+=d.v*dt;d.x+=d.v*dt*.1;
+    if(d.y>H+10){D[j]=drop(false);continue}
+    var g=x.createLinearGradient(d.x-d.l*.1,d.y-d.l,d.x,d.y);
+    g.addColorStop(0,'rgba(200,210,255,0)');g.addColorStop(1,'rgba(215,222,255,'+d.a+')');
+    x.globalAlpha=1;x.strokeStyle=g;x.beginPath();x.moveTo(d.x-d.l*.1,d.y-d.l);x.lineTo(d.x,d.y);x.stroke()}
+  x.globalAlpha=1;
+  for(var n=0;n<TL.length;n++){var L=TL[n];x.drawImage(L.c,L.x,L.y,L.w,L.h)}
+}
+fit();addEventListener('resize',fit);requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.load){
+  var tx='Ngọc Ánh Vũ Mạnh LỄ THÀNH HÔN 0123456789 Từ khoảnh khắc này, mình có nhau.';
+  Promise.all(['400 100px "Pinyon Script"','500 24px "Playfair Display"','500 24px "Lora"','italic 400 26px "Lora"'].map(function(f){return document.fonts.load(f,tx)}))
+    .then(function(){renderText()}).catch(function(){});
+}
+document.getElementById('full').onclick=function(){
+  try{var r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(function(){})}catch(e){}};
+var it;function wake(){document.body.classList.remove('idle');clearTimeout(it);it=setTimeout(function(){document.body.classList.add('idle')},3000)}
+['mousemove','keydown','touchstart','click'].forEach(function(e){addEventListener(e,wake)});wake();
+})();
+</script>
+</body>
+</html>
